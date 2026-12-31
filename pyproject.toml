@@ -3,15 +3,17 @@ name = "sales-insight"
 version = "1.0.0"
 description = "Daily retail revenue: features, forecast models, honest backtest and a self-contained report."
 requires-python = ">=3.10"
+# Pinned: the published report must show the same numbers the README claims.
+# Floating versions moved the MAE from 14,203 to 14,763 between two runners.
 dependencies = [
-    "pandas>=2.2",
-    "scikit-learn>=1.5",
-    "matplotlib>=3.8",
-    "openpyxl>=3.1",
+    "pandas==2.3.3",
+    "scikit-learn==1.7.2",
+    "matplotlib==3.10.9",
+    "openpyxl==3.1.5",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest==9.2.0"]
 
 [project.scripts]
 sales-insight = "sales_insight.cli:main"
