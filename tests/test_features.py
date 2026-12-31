@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pandas as pd
 
-from sales_insight.features import add_calendar_features, add_lag_features, build_supervised
+from sales_insight.features import (
+    add_calendar_features,
+    add_lag_features,
+    build_supervised,
+    time_split,
+)
 
 
 def frame(days: int = 90) -> pd.DataFrame:
@@ -43,3 +48,13 @@ def test_supervised_frame_has_no_missing_values_and_no_target_leak():
     assert "Revenue" not in features.columns
     assert len(features) == len(target) == len(days)
     assert features.shape[1] >= 10
+
+
+def test_time_split_keeps_the_last_days_for_testing():
+    days = frame()["Day"]
+    train_mask, test_mask = time_split(days, horizon=28)
+
+    assert int(test_mask.sum()) == 28
+    assert int(train_mask.sum()) == len(days) - 28
+    assert days[test_mask].min() > days[train_mask].max()
+    assert not (train_mask & test_mask).any()
