@@ -57,3 +57,11 @@ def test_short_series_is_rejected(tmp_path):
 
     with pytest.raises(DataError, match="at least 60 days"):
         load_daily(write(tmp_path, rows))
+
+
+def test_a_gap_in_the_calendar_is_rejected(tmp_path):
+    days = pd.date_range("2024-01-01", periods=70, freq="D")
+    rows = [f"{day.date()},10,1,1" for day in days if day != pd.Timestamp("2024-02-10")]
+
+    with pytest.raises(DataError, match="missing day"):
+        load_daily(write(tmp_path, rows))

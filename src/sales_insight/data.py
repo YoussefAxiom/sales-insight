@@ -31,6 +31,15 @@ def load_daily(path: Path | str) -> pd.DataFrame:
     if frame["Day"].duplicated().any():
         raise DataError("Day column contains duplicate dates")
 
+    expected = pd.date_range(frame["Day"].min(), frame["Day"].max(), freq="D")
+    if len(expected) != len(frame):
+        missing = expected.difference(pd.DatetimeIndex(frame["Day"]))
+        preview = ", ".join(str(day.date()) for day in missing[:5])
+        raise DataError(
+            f"daily series has {len(missing)} missing day(s) between "
+            f"{frame['Day'].min().date()} and {frame['Day'].max().date()}: {preview}"
+        )
+
     for column in ("Revenue", "Orders", "Units"):
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
         if frame[column].isna().any():

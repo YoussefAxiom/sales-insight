@@ -11,8 +11,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .data import load_daily
-from .features import build_supervised
+from .data import DataError, load_daily
+from .features import build_supervised, time_split
 from .metrics import all_metrics
 from .models import SeasonalNaive, all_models
 
@@ -51,13 +51,21 @@ def evaluate(path, horizon: int = 28) -> Evaluation:
     frame = load_daily(path)
     features, target, days = build_supervised(frame)
 
-    window_start = days.max() - pd.Timedelta(days=horizon - 1)
-    train_mask = days < window_start
-    test_mask = days >= window_start
+    train_mask, test_mask = time_split(days, horizon)
 
     x_train, y_train = features[train_mask], target[train_mask]
-    x_test, days_test = features[test_mask], days[test_mask]
-    test_frame = frame[frame["Day"] >= window_start].reset_index(drop=True)
+    x_test = features[test_mask]
+    days_test = days[test_mask].reset_index(drop=True)
+
+    # Join the actuals onto the test days instead of trusting two separate filters to
+    # keep the same order: one dropped row would shift every prediction by a day and
+    # change the reported error without any test failing.
+    test_frame = pd.DataFrame({"Day": days_test}).merge(
+        frame[["Day", "Revenue", "Orders", "Units"]], on="Day", how="left", validate="one_to_one"
+    )
+    if test_frame["Revenue"].isna().any():
+        missing = [str(day.date()) for day in test_frame.loc[test_frame["Revenue"].isna(), "Day"]]
+        raise DataError(f"no actual revenue for test day(s): {', '.join(missing[:5])}")
     actual = test_frame["Revenue"].to_numpy()
 
     history = frame.set_index("Day")["Revenue"]
@@ -67,7 +75,7 @@ def evaluate(path, horizon: int = 28) -> Evaluation:
     for model in all_models():
         if isinstance(model, SeasonalNaive):
             model.fit(history)
-            predicted = model.predict(days_test.reset_index(drop=True))
+            predicted = model.predict(days_test)
         else:
             model.fit(x_train, y_train)
             predicted = model.predict(x_test)
