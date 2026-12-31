@@ -1,0 +1,28 @@
+[project]
+name = "sales-insight"
+version = "1.0.0"
+description = "Daily retail revenue: features, forecast models, honest backtest and a self-contained report."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.8",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sales-insight = "sales_insight.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

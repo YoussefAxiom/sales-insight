@@ -1,0 +1,29 @@
+{
+  "horizon_days": 28,
+  "train_days": 318,
+  "test_days": 28,
+  "best_model": "gradient boosting",
+  "models": [
+    {
+      "name": "gradient boosting",
+      "mae": 14202.57,
+      "rmse": 29819.4,
+      "mape": 21.17,
+      "smape": 29.8
+    },
+    {
+      "name": "seasonal naive (t-7)",
+      "mae": 15959.75,
+      "rmse": 32309.52,
+      "mape": 25.28,
+      "smape": 24.59
+    },
+    {
+      "name": "ridge regression",
+      "mae": 16853.18,
+      "rmse": 31350.14,
+      "mape": 21.82,
+      "smape": 49.78
+    }
+  ]
+}
