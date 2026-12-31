@@ -2,7 +2,7 @@
 name = "sales-insight"
 version = "1.0.0"
 description = "Daily retail revenue: features, forecast models, honest backtest and a self-contained report."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 # Pinned: the published report must show the same numbers the README claims.
 # Floating versions moved the MAE from 14,203 to 14,763 between two runners.
 dependencies = [
@@ -10,6 +10,8 @@ dependencies = [
     "scikit-learn==1.7.2",
     "matplotlib==3.10.9",
     "openpyxl==3.1.5",
+    # pillow is pulled in by matplotlib; 12.x carries four advisories, 13.0.0 is the fix.
+    "pillow>=13.0.0",
 ]
 
 [project.optional-dependencies]
